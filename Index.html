@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Finanzas">
+<title>Finanzas</title>
+<style>
+:root{--bg:#0b0a0a;--card:#161515;--card2:#1e1c1c;--border:#272424;--gold:#c9a84c;--text:#ede9e1;--muted:#6b6560;--muted2:#3d3a38;--green:#4fa86a;--red:#b55252}
+*{box-sizing:border-box;margin:0;padding:0}
+/* NO overflow:hidden on html/body - iOS touch killer */
+html{background:var(--bg);-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,sans-serif;min-height:100vh}
+
+/* Sticky header + nav, page scrolls normally */
+#hdr{position:sticky;top:0;z-index:50;background:var(–bg);border-bottom:1px solid var(–border);padding:50px 18px 14px;display:flex;justify-content:space-between;align-items:flex-end}
+#nav{position:sticky;top:0;z-index:49;display:flex;background:var(–card);border-bottom:1px solid var(–border)}
+/* Content just flows normally - no overflow tricks */
+#content{padding:16px 14px 80px;max-width:480px;margin:0 auto}
+#hdr,#nav{max-width:480px;margin:0 auto;/* sticky needs width */}
+/* Wrap for sticky to work with max-width */
+#hdrWrap{position:sticky;top:0;z-index:50;background:var(–bg);border-bottom:1px solid var(–border)}
+#navWrap{position:sticky;top:57px;z-index:49;background:var(–card);border-bottom:1px solid var(–border)}
+
+.inner{max-width:480px;margin:0 auto;padding:0 18px 14px;display:flex;justify-content:space-between;align-items:flex-end}
+.nav-inner{max-width:480px;margin:0 auto;display:flex}
+
+.app-title{font-size:28px;font-weight:700;color:var(–gold);letter-spacing:5px;line-height:1}
+.app-sub{font-size:8px;color:var(–muted);letter-spacing:3px;margin-top:4px}
+.hdr-r{text-align:right}
+.hdr-lbl{font-size:8px;color:var(–muted);letter-spacing:2px}
+.hdr-amt{font-size:22px;color:var(–gold);font-weight:700}
+button.nav-btn{flex:1;padding:13px 4px;background:none;border:none;border-bottom:2px solid transparent;color:var(–muted);font-size:9px;letter-spacing:2px;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:rgba(201,168,76,.3)}
+button.nav-btn.active{color:var(–gold);border-bottom-color:var(–gold)}
+
+.card{background:var(–card);border:1px solid var(–border);border-radius:12px;padding:16px;margin-bottom:10px}
+.clbl{font-size:8px;color:var(–muted);letter-spacing:3px;margin-bottom:8px}
+.big{font-size:46px;font-weight:700;color:var(–gold);line-height:1}
+.srow{display:flex;gap:8px;margin-bottom:10px}
+.sbox{flex:1;background:var(–card);border:1px solid var(–border);border-radius:10px;padding:14px 12px}
+.slbl{font-size:8px;color:var(–muted);letter-spacing:2px;margin-bottom:5px}
+.sval{font-size:16px;color:var(–text);font-weight:600}
+
+label.L{font-size:9px;color:var(–muted);letter-spacing:2px;margin-bottom:6px;display:block}
+input,select,textarea{width:100%;background:var(–card2);border:1px solid var(–border);border-radius:7px;padding:13px 12px;color:var(–text);font-size:16px;font-family:inherit;outline:none;-webkit-appearance:none;appearance:none;display:block;margin:0}
+input:focus,select:focus,textarea:focus{border-color:var(–gold)}
+textarea{resize:none;line-height:1.6}
+select{background-image:url(“data:image/svg+xml,%3Csvg xmlns=‘http://www.w3.org/2000/svg’ width=‘10’ height=‘6’%3E%3Cpath d=‘M5 6L0 0h10z’ fill=’%236b6560’/%3E%3C/svg%3E”);background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+.fg{margin-bottom:12px}
+.fr{display:flex;gap:8px}.fr>.fg{flex:1;margin-bottom:0}
+
+/* ALL buttons: large tap targets, -webkit-tap-highlight, cursor pointer */
+button.B{display:block;width:100%;min-height:52px;padding:14px;border:none;border-radius:10px;font-size:11px;letter-spacing:2px;cursor:pointer;font-weight:700;font-family:inherit;-webkit-tap-highlight-color:rgba(255,255,255,.1);-webkit-touch-callout:none;transition:opacity .1s}
+button.B:active{opacity:.7}
+.Bgold{background:var(–gold);color:#000}
+.Bgreen{background:var(–green);color:#fff}
+.Bghost{background:none;border:1px solid var(–border);color:var(–muted)}
+.Bsm{min-height:36px;padding:8px 14px;font-size:8px;width:auto;border-radius:6px;display:inline-block}
+.br{display:flex;gap:8px;margin-top:14px}
+
+.mtabs{display:flex;gap:6px;margin-bottom:16px}
+button.MB{flex:1;min-height:46px;padding:10px 4px;border:1px solid var(–border);border-radius:8px;background:none;color:var(–muted);font-size:9px;letter-spacing:1px;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:rgba(201,168,76,.3)}
+button.MB.on{background:var(–gold);color:#000;border-color:var(–gold);font-weight:700}
+
+#toast{position:fixed;top:60px;left:50%;transform:translateX(-50%) translateY(-120px);background:var(–green);color:#fff;padding:11px 22px;border-radius:20px;font-size:12px;z-index:999;white-space:nowrap;pointer-events:none;transition:transform .3s;box-shadow:0 4px 20px rgba(0,0,0,.5)}
+#toast.show{transform:translateX(-50%) translateY(0)}
+#toast.err{background:var(–red)}
+#toast.warn{background:var(–muted2)}
+
+/* Settings modal - simple, not fixed full-screen */
+#modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:100;align-items:flex-end;justify-content:center}
+#modal.open{display:flex}
+#mbox{background:var(–card);border-radius:20px 20px 0 0;padding:24px 20px 50px;width:100%;max-width:480px}
+
+.exp{background:var(–card);border:1px solid var(–border);border-radius:10px;padding:12px 14px;margin-bottom:7px;display:flex;align-items:center;gap:12px}
+.eico{width:38px;height:38px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.ein{flex:1;min-width:0}
+.enm{font-size:11px;color:var(–text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:3px}
+.emt{font-size:8px;color:var(–muted)}
+.ecat{font-size:8px;margin-top:2px}
+.er{text-align:right;flex-shrink:0}
+.eamt{font-size:13px;color:var(–gold);font-weight:600}
+button.edel{background:none;border:none;color:var(–muted2);cursor:pointer;font-size:14px;display:block;margin-top:3px;font-family:inherit}
+
+.ti{background:var(–card);border:1px solid var(–border);border-radius:10px;padding:12px 14px;margin-bottom:8px}
+.ti.on{border-color:rgba(201,168,76,.4)}.ti.off{opacity:.4}
+.tih{display:flex;align-items:center;gap:10px}
+button.tck{width:22px;height:22px;border-radius:5px;border:2px solid var(–muted2);background:none;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;font-size:12px;font-weight:700;color:#000;font-family:inherit;-webkit-tap-highlight-color:rgba(201,168,76,.3)}
+button.tck.on{background:var(–gold);border-color:var(–gold)}
+.tin{flex:1;min-width:0}
+.tnm{font-size:11px;color:var(–text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tct{font-size:8px;margin-top:2px}
+.tamt{font-size:14px;color:var(–gold);font-weight:600;flex-shrink:0}
+.tfields{padding-top:10px;border-top:1px solid var(–border);margin-top:10px}
+
+.sdrop{width:100%;min-height:160px;padding:40px 16px;background:var(–card);border:2px dashed rgba(201,168,76,.35);border-radius:12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:14px;-webkit-appearance:none;font-family:inherit}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.pulse{animation:pulse 1.5s infinite}
+.tips{margin-top:10px;padding:14px;background:var(–card);border:1px solid var(–border);border-radius:10px;font-size:9px;color:var(–muted);line-height:2}
+.thdr{display:flex;gap:10px;align-items:center;background:var(–card);border:1px solid var(–border);border-radius:10px;padding:10px;margin-bottom:14px}
+img.tthumb{width:52px;height:52px;border-radius:6px;object-fit:cover;flex-shrink:0}
+.ttrow{background:var(–card);border:1px solid var(–border);border-radius:10px;padding:12px 16px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
+
+.pvbox{background:var(–card);border:1px solid rgba(201,168,76,.3);border-radius:10px;padding:16px}
+.pvtl{font-size:9px;color:var(–gold);letter-spacing:2px;margin-bottom:14px}
+.prow{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.empty{text-align:center;color:var(–muted);padding:48px 0;font-size:11px;letter-spacing:2px;line-height:2.2}
+.slbl{font-size:9px;color:var(–muted);letter-spacing:2px;margin-bottom:10px}
+.hidden{display:none!important}
+
+/* Bar chart */
+.bitem{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.blbl{font-size:8px;color:var(–muted);width:66px;text-align:right;flex-shrink:0}
+.btrack{flex:1;background:var(–card2);border-radius:4px;height:14px;overflow:hidden}
+.bfill{height:100%;border-radius:4px;background:var(–gold)}
+.bval{font-size:9px;color:var(–text);width:72px;flex-shrink:0}
+/* Legend */
+.cw{display:flex;align-items:center;gap:14px}
+.leg{display:flex;flex-direction:column;gap:8px;min-width:110px}
+.li{display:flex;align-items:center;gap:7px}
+.ld{width:7px;height:7px;border-radius:2px;flex-shrink:0}
+.ln{font-size:8px;color:var(–muted)}
+.lv{font-size:10px;color:var(–text)}
+</style>
+
+</head>
+<body>
+
+<div id="toast"></div>
+
+<!-- Settings modal -->
+
+<div id="modal" onclick="if(event.target===this)closeM()">
+  <div id="mbox">
+    <div style="font-size:12px;color:var(--gold);letter-spacing:3px;margin-bottom:16px">⚙️ AJUSTES</div>
+    <div id="kstat" style="font-size:11px;color:var(--muted);margin-bottom:14px;padding:10px;background:var(--card2);border-radius:8px">Sin API Key</div>
+    <div class="fg"><label class="L">API KEY DE ANTHROPIC</label>
+      <input id="kinput" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="sk-ant-api03-...">
+    </div>
+    <div style="font-size:10px;color:var(--muted);margin-bottom:16px;line-height:1.8">Obtené tu key gratis en <strong style="color:var(--text)">console.anthropic.com</strong></div>
+    <button type="button" class="B Bgold" onclick="saveK()">GUARDAR KEY</button>
+    <button type="button" class="B Bghost" style="margin-top:10px" onclick="closeM()">CERRAR</button>
+  </div>
+</div>
+
+<!-- Header -->
+
+<div id="hdrWrap"><div class="inner" style="padding-top:50px">
+  <div><div class="app-title">FINANZAS</div><div class="app-sub">GESTIÓN PERSONAL</div></div>
+  <div class="hdr-r">
+    <button type="button" onclick="openM()" style="background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer;display:block;margin-bottom:4px;-webkit-tap-highlight-color:rgba(201,168,76,.3)">⚙️</button>
+    <div class="hdr-lbl">ESTE MES</div>
+    <div class="hdr-amt" id="hdrT">$0,00</div>
+  </div>
+</div></div>
+
+<!-- Nav -->
+
+<div id="navWrap"><div class="nav-inner">
+  <button type="button" class="nav-btn active" id="nh" onclick="go('home')">◈ RESUMEN</button>
+  <button type="button" class="nav-btn" id="na" onclick="go('add')">+ CARGAR</button>
+  <button type="button" class="nav-btn" id="ni" onclick="go('hist')">≡ HISTORIAL</button>
+</div></div>
+
+<!-- Content - just a normal div, page scrolls -->
+
+<div id="content">
+
+  <!-- HOME -->
+
+  <div id="ph">
+    <div class="prow">
+      <label class="L" style="margin:0;white-space:nowrap;flex-shrink:0">PERÍODO</label>
+      <select id="psel" onchange="rHome()" style="flex:1;padding:8px 10px;font-size:13px"></select>
+    </div>
+    <div class="card">
+      <div class="clbl">TOTAL GASTADO</div>
+      <div class="big" id="bTotal">$0,00</div>
+      <div style="font-size:9px;color:var(--muted);margin-top:6px" id="txC">0 transacciones</div>
+    </div>
+    <div class="srow">
+      <div class="sbox"><div class="slbl">PROMEDIO</div><div class="sval" id="sAvg">$0,00</div></div>
+      <div class="sbox"><div class="slbl">MAYOR GASTO</div><div class="sval" id="sMax">$0,00</div></div>
+    </div>
+    <div class="card hidden" id="ccard">
+      <div class="clbl">POR CATEGORÍA</div>
+      <div class="cw"><svg id="don" width="150" height="150" viewBox="0 0 150 150" style="flex-shrink:0"></svg><div class="leg" id="cleg"></div></div>
+    </div>
+    <div class="card hidden" id="pcard">
+      <div class="clbl">POR MÉTODO DE PAGO</div>
+      <div id="pbars"></div>
+    </div>
+    <div class="empty hidden" id="hemp">SIN GASTOS<br><span style="font-size:9px">Usá "+ CARGAR" para agregar</span></div>
+  </div>
+
+  <!-- ADD -->
+
+  <div id="pa" class="hidden">
+    <div class="mtabs">
+      <button type="button" class="MB on" id="mbt" onclick="sMode('t')">💬 Texto</button>
+      <button type="button" class="MB" id="mbs" onclick="sMode('s')">📷 Ticket</button>
+      <button type="button" class="MB" id="mbm" onclick="sMode('m')">✍️ Manual</button>
+    </div>
+
+```
+<!-- Texto -->
+<div id="pt">
+  <div id="ptIn">
+    <div class="card" style="padding:14px">
+      <label class="L">ESCRIBÍ EL GASTO COMO UN MENSAJE</label>
+      <textarea id="atxt" rows="4" placeholder="Ej:&#10;• 2500 almuerzo tarjeta crédito&#10;• 800 nafta efectivo"></textarea>
+    </div>
+    <button type="button" class="B Bgold" id="abtn" onclick="doAI()">🔍 ANALIZAR</button>
+  </div>
+  <div id="ptPv" class="hidden">
+    <div class="pvbox">
+      <div class="pvtl">REVISÁ Y CORREGÍ</div>
+      <div class="fg"><label class="L">MONTO ($)</label><input type="number" id="pvA"></div>
+      <div class="fg"><label class="L">CONCEPTO</label><input type="text" id="pvC"></div>
+      <div class="fg"><label class="L">CATEGORÍA</label><select id="pvCat"></select></div>
+      <div class="fg"><label class="L">MÉTODO DE PAGO</label><select id="pvPay"></select></div>
+      <div class="fg"><label class="L">FECHA</label><input type="date" id="pvD"></div>
+      <div class="br">
+        <button type="button" class="B Bghost" style="flex:1" onclick="canPv()">VOLVER</button>
+        <button type="button" class="B Bgreen" style="flex:2" onclick="confPv()">✓ GUARDAR</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Scan -->
+<div id="ps" class="hidden">
+  <input type="file" id="fin" accept="image/*" capture="environment" style="display:none" onchange="onFile(event)">
+  <div id="sInit">
+    <button type="button" class="sdrop" onclick="document.getElementById('fin').click()">
+      <div style="font-size:52px">📷</div>
+      <div style="font-size:11px;color:var(--gold);letter-spacing:2px">FOTOGRAFIÁ EL TICKET</div>
+      <div style="font-size:9px;color:var(--muted);text-align:center;line-height:1.7">Claude lee la imagen y carga<br>cada ítem automáticamente</div>
+    </button>
+    <div class="tips">💡 <strong style="color:var(--text)">Mejores resultados:</strong><br>· Buena iluminación, sin sombras<br>· Ticket extendido y de frente<br>· Precios bien legibles</div>
+  </div>
+  <div id="sLoad" class="hidden" style="text-align:center;padding:40px 0">
+    <img id="sprev" src="" style="width:100%;max-width:300px;border-radius:10px;max-height:200px;object-fit:cover;margin-bottom:16px;display:block">
+    <div class="pulse" style="font-size:34px;margin-bottom:12px">🔍</div>
+    <div style="color:var(--gold);font-size:11px;letter-spacing:2px;margin-bottom:6px">Analizando ticket...</div>
+    <div style="color:var(--muted);font-size:9px">Claude está leyendo los ítems</div>
+  </div>
+  <div id="sErr" class="hidden">
+    <div style="background:var(--card);border:1px solid rgba(181,82,82,.3);border-radius:12px;padding:20px">
+      <img id="seimg" src="" style="width:100%;border-radius:8px;max-height:160px;object-fit:cover;margin-bottom:14px;display:block">
+      <div style="font-size:18px;text-align:center;margin-bottom:8px">⚠️</div>
+      <div style="color:var(--red);font-size:10px;text-align:center;margin-bottom:8px;letter-spacing:1px">ERROR AL LEER EL TICKET</div>
+      <div style="color:var(--muted);font-size:10px;line-height:1.8;margin-bottom:16px;white-space:pre-wrap" id="semsg"></div>
+      <button type="button" class="B Bgold" onclick="retry()">INTENTAR DE NUEVO</button>
+    </div>
+  </div>
+  <div id="sRes" class="hidden">
+    <div class="thdr">
+      <img id="tth" class="tthumb" src="" alt="">
+      <div style="flex:1"><div style="font-size:11px;color:var(--text);font-weight:600;margin-bottom:2px" id="tsto"></div><div style="font-size:8px;color:var(--muted)" id="tdet"></div></div>
+      <button type="button" class="B Bghost Bsm" onclick="retry()">OTRO</button>
+    </div>
+    <div class="slbl">SELECCIONÁ LOS ÍTEMS A GUARDAR</div>
+    <div id="tlist"></div>
+    <div class="ttrow"><span style="font-size:9px;color:var(--muted);letter-spacing:2px">TOTAL</span><span style="font-size:22px;color:var(--gold);font-weight:700" id="ttot">$0,00</span></div>
+    <div class="br">
+      <button type="button" class="B Bghost" style="flex:1" onclick="canScan()">CANCELAR</button>
+      <button type="button" class="B Bgreen" style="flex:2" id="tcbtn" onclick="confTick()">✓ GUARDAR</button>
+    </div>
+  </div>
+</div>
+
+<!-- Manual -->
+<div id="pm" class="hidden">
+  <div class="fg"><label class="L">MONTO ($)</label><input type="number" id="mamt" placeholder="0,00"></div>
+  <div class="fg"><label class="L">CONCEPTO</label><input type="text" id="mcon" placeholder="¿En qué gastaste?"></div>
+  <div class="fg"><label class="L">CATEGORÍA</label><select id="mcat"></select></div>
+  <div class="fg"><label class="L">MÉTODO DE PAGO</label><select id="mpay"></select></div>
+  <div class="fg"><label class="L">FECHA</label><input type="date" id="mdt"></div>
+  <button type="button" class="B Bgold" onclick="savMan()">GUARDAR GASTO</button>
+</div>
+```
+
+  </div>
+
+  <!-- HIST -->
+
+  <div id="pi" class="hidden">
+    <div class="fg"><label class="L">FILTRAR POR MES</label><select id="hfil" onchange="rHist()"><option value="">Todos</option></select></div>
+    <div id="hlist"></div>
+    <div class="empty hidden" id="hemp2">SIN GASTOS<br><span style="font-size:9px">Cargá tu primer gasto</span></div>
+    <div id="htot" style="text-align:center;color:var(--muted);font-size:9px;letter-spacing:2px;margin-top:6px"></div>
+  </div>
+
+</div>
+
+<script>
+const CATS=['Alimentación','Transporte','Entretenimiento','Salud','Educación','Hogar','Ropa','Tecnología','Otros'];
+const CE={Alimentación:'🍽',Transporte:'🚌',Entretenimiento:'🎬',Salud:'💊',Educación:'📚',Hogar:'🏠',Ropa:'👕',Tecnología:'💻',Otros:'📦'};
+const CC={Alimentación:'#c9a84c',Transporte:'#4a8bc8',Entretenimiento:'#b84ab0',Salud:'#52a870',Educación:'#7a4ab8',Hogar:'#c8724a',Ropa:'#4ab8b0',Tecnología:'#a8b84a',Otros:'#5a5654'};
+const PAYS=['Efectivo','Tarjeta de Crédito','Tarjeta de Débito','Transferencia'];
+const PE={Efectivo:'💵','Tarjeta de Crédito':'💳','Tarjeta de Débito':'🏦',Transferencia:'📲'};
+const CK={Alimentación:['cafe','coffee','comida','almuerzo','cena','desayuno','pizza','burger','hamburguesa','sushi','empanada','medialunas','panaderia','verduleria','supermercado','super','mercado','carniceria','kiosco','restaurant','restaurante','heladeria','delivery','rappi','almacen','leche','pan','gaseosa','cerveza','vino','sandwich','tostado','confiteria'],Transporte:['nafta','combustible','gasoil','colectivo','bondi','taxi','uber','cabify','remis','tren','subte','metro','peaje','estacionamiento','parking','ypf','shell','axion'],Entretenimiento:['cine','teatro','recital','show','fiesta','boliche','netflix','spotify','disney','hbo','prime','streaming','juego','videojuego','steam','suscripcion'],Salud:['farmacia','remedio','medicamento','medico','doctor','clinica','hospital','consulta','dentista','psicologo','gym','gimnasio','vitamina','drogueria'],Hogar:['luz','electricidad','agua','gas','internet','wifi','alquiler','expensas','ferreteria','limpieza','mueble','electrodomestico','cuota'],Ropa:['ropa','zapatillas','zapatos','camisa','pantalon','vestido','buzo','remera','campera','cartera','bolso'],Tecnología:['celular','telefono','computadora','laptop','notebook','tablet','auricular','cable','cargador','iphone','samsung','apple'],Educación:['libro','curso','clase','universidad','colegio','escuela','materia','anotador','cuaderno','utiles']};
+const PK={'Tarjeta de Crédito':['credito','credit','visa','mastercard','amex','naranja','cuotas'],'Tarjeta de Débito':['debito','debit'],Transferencia:['transferencia','transfer','mercadopago','mp','alias','cbu'],Efectivo:['efectivo','cash','plata','billete']};
+
+const fmt=n=>'$'+Number(n).toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const tod=()=>new Date().toISOString().split('T')[0];
+const uid=()=>Date.now()+'-'+Math.random().toString(36).slice(2,5);
+const n2=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const $=id=>document.getElementById(id);
+const show=id=>{const e=$(id);if(e)e.classList.remove('hidden');};
+const hide=id=>{const e=$(id);if(e)e.classList.add('hidden');};
+
+function catOf(t){const lo=n2(t);for(const[c,ks]of Object.entries(CK))if(ks.some(k=>lo.includes(k)))return c;return'Otros';}
+function parseTxt(t){
+  const lo=n2(t);const m=t.match(/\$?\s*(\d[\d.,]*)/);
+  const amt=m?parseFloat(m[1].replace(/\./g,'').replace(',','.')):0;
+  let pay='Efectivo';for(const[p,ks]of Object.entries(PK))if(ks.some(k=>lo.includes(k))){pay=p;break;}
+  let c=t.replace(/\$?\s*\d[\d.,]*/g,'').replace(/\b(gaste|gasté|pague|pagué|compre|compré|gasto|pago|en|con|por|de|un|una|el|la|los|las|al|del|y|efectivo|debito|credito|transferencia)\b/gi,' ').replace(/\s+/g,' ').trim();
+  if(!c||c.length<2)c='Gasto';c=c[0].toUpperCase()+c.slice(1);
+  return{amount:amt,concept:c.slice(0,40),category:catOf(c),paymentMethod:pay,date:tod()};
+}
+
+let exps=[];
+function load(){try{exps=JSON.parse(localStorage.getItem('fv3')||'[]');}catch{exps=[];}}
+function save(){try{localStorage.setItem('fv3',JSON.stringify(exps));}catch{}}
+function getK(){try{return localStorage.getItem('fkey')||'';}catch{return'';}}
+function setK(k){try{localStorage.setItem('fkey',k);}catch{}}
+
+let tt;
+function toast(msg,type='ok'){const e=$('toast');e.textContent=msg;e.className='show '+type;clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),3000);}
+
+function openM(){
+  const k=getK();
+  $('kstat').textContent=k?'✅ API Key configurada':'Sin API Key — el scanner no funcionará';
+  $('kstat').style.color=k?'var(--green)':'var(--muted)';
+  $('kinput').value='';
+  $('modal').classList.add('open');
+}
+function closeM(){$('modal').classList.remove('open');}
+function saveK(){
+  const k=($('kinput').value||'').trim();
+  if(k.length>10){setK(k);toast('API Key guardada ✓');}
+  else if(k.length>0){toast('Key muy corta','err');return;}
+  else{setK('');toast('Key eliminada','warn');}
+  closeM();
+}
+
+let curTab='home';
+function go(t){
+  ['home','add','hist'].forEach(x=>{
+    $('p'+x.charAt(0)).classList.toggle('hidden',x!==t);
+  });
+  $('nh').classList.toggle('active',t==='home');
+  $('na').classList.toggle('active',t==='add');
+  $('ni').classList.toggle('active',t==='hist');
+  curTab=t;
+  window.scrollTo(0,0);
+  if(t==='home')rHome();
+  if(t==='hist')rHist();
+}
+
+const MPANELS={t:'pt',s:'ps',m:'pm'};
+const MBTNS={t:'mbt',s:'mbs',m:'mbm'};
+function sMode(m){
+  Object.keys(MPANELS).forEach(x=>{
+    $(MPANELS[x]).classList.toggle('hidden',x!==m);
+    $(MBTNS[x]).classList.toggle('on',x===m);
+  });
+  if(m==='t'){show('ptIn');hide('ptPv');}
+}
+
+function fillSels(){
+  ['pvCat','mcat'].forEach(id=>{const el=$(id);el.innerHTML='';CATS.forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=CE[c]+' '+c;el.appendChild(o);});});
+  ['pvPay','mpay'].forEach(id=>{const el=$(id);el.innerHTML='';PAYS.forEach(p=>{const o=document.createElement('option');o.value=p;o.textContent=PE[p]+' '+p;el.appendChild(o);});});
+  $('mdt').value=tod();
+}
+
+function addE(items){
+  const ni=items.map(e=>({id:uid(),...e,amount:Number(e.amount),createdAt:new Date().toISOString()}));
+  exps=[...ni,...exps];save();updPer();
+  toast(ni.length===1?'✓ Gasto guardado':'✓ '+ni.length+' gastos guardados');
+}
+function delE(id){exps=exps.filter(e=>e.id!==id);save();rHist();rHome();toast('Eliminado','warn');}
+
+function getMs(){return[...new Set(exps.map(e=>e.date?.slice(0,7)))].filter(Boolean).sort().reverse();}
+function mLbl(m){return new Date(m+'-15').toLocaleString('es-AR',{month:'long',year:'numeric'}).toUpperCase();}
+function updPer(){
+  const ms=getMs();const cur=new Date().toISOString().slice(0,7);const all=ms.length?ms:[cur];
+  const ps=$('psel');const pv=ps.value||cur;ps.innerHTML='';all.forEach(m=>{const o=document.createElement('option');o.value=m;o.textContent=mLbl(m);ps.appendChild(o);});if(all.includes(pv))ps.value=pv;
+  const hf=$('hfil');const hv=hf.value;hf.innerHTML='<option value="">Todos</option>';all.forEach(m=>{const o=document.createElement('option');o.value=m;o.textContent=mLbl(m);hf.appendChild(o);});if(hv)hf.value=hv;
+}
+
+function drawDon(data){
+  const svg=$('don');const tot=data.reduce((s,d)=>s+d.v,0);if(!tot){svg.innerHTML='';return;}
+  const cx=75,cy=75,R=68,r=44;let a=-Math.PI/2;let p='';
+  data.forEach(d=>{const sw=2*Math.PI*(d.v/tot);const e2=a+sw;const x1=cx+R*Math.cos(a),y1=cy+R*Math.sin(a),x2=cx+R*Math.cos(e2),y2=cy+R*Math.sin(e2);const i1=cx+r*Math.cos(a),j1=cy+r*Math.sin(a),i2=cx+r*Math.cos(e2),j2=cy+r*Math.sin(e2);const lg=sw>Math.PI?1:0;p+=`<path d="M${x1},${y1} A${R},${R} 0 ${lg},1 ${x2},${y2} L${i2},${j2} A${r},${r} 0 ${lg},0 ${i1},${j1} Z" fill="${CC[d.c]}"/>`;a=e2;});
+  svg.innerHTML=p;
+}
+
+function rHome(){
+  const ym=$('psel').value||new Date().toISOString().slice(0,7);
+  const f=exps.filter(e=>e.date?.startsWith(ym));
+  const tot=f.reduce((s,e)=>s+Number(e.amount),0);
+  $('bTotal').textContent=fmt(tot);$('hdrT').textContent=fmt(tot);
+  $('txC').textContent=f.length+' transacciones';
+  $('sAvg').textContent=f.length?fmt(tot/f.length):fmt(0);
+  $('sMax').textContent=f.length?fmt(Math.max(...f.map(e=>e.amount))):fmt(0);
+  const has=f.length>0;
+  $('ccard').classList.toggle('hidden',!has);$('pcard').classList.toggle('hidden',!has);$('hemp').classList.toggle('hidden',has);
+  if(!has)return;
+  const cd=CATS.map(c=>({c,v:f.filter(e=>e.category===c).reduce((s,e)=>s+e.amount,0)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v);
+  drawDon(cd);
+  $('cleg').innerHTML=cd.slice(0,6).map(x=>`<div class="li"><div class="ld" style="background:${CC[x.c]}"></div><div><div class="ln">${x.c}</div><div class="lv">${fmt(x.v)}</div></div></div>`).join('');
+  const pd=PAYS.map(p=>({p,v:f.filter(e=>e.paymentMethod===p).reduce((s,e)=>s+e.amount,0)})).filter(x=>x.v>0);
+  const mx=Math.max(...pd.map(x=>x.v));
+  $('pbars').innerHTML=pd.map(x=>`<div class="bitem"><div class="blbl">${x.p==='Tarjeta de Crédito'?'T. Crédito':x.p==='Tarjeta de Débito'?'T. Débito':x.p}</div><div class="btrack"><div class="bfill" style="width:${Math.round(x.v/mx*100)}%"></div></div><div class="bval">${fmt(x.v)}</div></div>`).join('');
+}
+
+function rHist(){
+  const fm=$('hfil').value;const list=fm?exps.filter(e=>e.date?.startsWith(fm)):exps;
+  const c=$('hlist');c.innerHTML='';
+  $('hemp2').classList.toggle('hidden',list.length>0);
+  $('htot').textContent=list.length?list.length+' gastos · '+fmt(list.reduce((s,e)=>s+e.amount,0)):'';
+  list.forEach(e=>{
+    const col=CC[e.category]||'#5a5654';const ds=e.date?new Date(e.date+'T12:00:00').toLocaleDateString('es-AR',{day:'2-digit',month:'short'}):'—';
+    const d=document.createElement('div');d.className='exp';
+    d.innerHTML=`<div class="eico" style="background:${col}18;border:1px solid ${col}33">${CE[e.category]||'📦'}</div>
+      <div class="ein"><div class="enm">${e.concept}</div><div class="emt">${PE[e.paymentMethod]} ${e.paymentMethod} · ${ds}</div><div class="ecat" style="color:${col}">${e.category}</div></div>
+      <div class="er"><div class="eamt">${fmt(e.amount)}</div><button type="button" class="edel" onclick="delE('${e.id}')">✕</button></div>`;
+    c.appendChild(d);
+  });
+}
+
+async function doAI(){
+  const text=$('atxt').value.trim();if(!text)return;
+  const btn=$('abtn');btn.textContent='⏳ ANALIZANDO...';btn.disabled=true;
+  let parsed=null;const key=getK();
+  if(key){try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-haiku-4-5-20251001',max_tokens:400,messages:[{role:'user',content:`Analizá este gasto. Devolvé ÚNICAMENTE JSON sin backticks:\n{"amount":número,"concept":"max 40 chars","category":"${CATS.join('|')}","paymentMethod":"${PAYS.join('|')}","date":"YYYY-MM-DD"}\nHoy es ${tod()}. Sin método de pago → Efectivo.\nMensaje: "${text}"`}]})});
+    const data=await res.json();const txt=(data.content||[]).map(b=>b.text||'').join('').replace(/```json?|```/g,'').trim();const m=txt.match(/\{[\s\S]*\}/);if(m)parsed=JSON.parse(m[0]);
+  }catch{}}
+  if(!parsed)parsed=parseTxt(text);
+  $('pvA').value=parsed.amount;$('pvC').value=parsed.concept;$('pvCat').value=parsed.category;$('pvPay').value=parsed.paymentMethod;$('pvD').value=parsed.date||tod();
+  hide('ptIn');show('ptPv');btn.textContent='🔍 ANALIZAR';btn.disabled=false;
+}
+function canPv(){hide('ptPv');show('ptIn');}
+function confPv(){
+  const e={amount:$('pvA').value,concept:$('pvC').value,category:$('pvCat').value,paymentMethod:$('pvPay').value,date:$('pvD').value};
+  if(!e.amount||!e.concept)return;addE([e]);$('atxt').value='';canPv();go('home');
+}
+function savMan(){
+  const e={amount:$('mamt').value,concept:$('mcon').value,category:$('mcat').value,paymentMethod:$('mpay').value,date:$('mdt').value};
+  if(!e.amount||!e.concept){toast('Completá monto y concepto','err');return;}
+  addE([e]);$('mamt').value='';$('mcon').value='';$('mdt').value=tod();go('home');
+}
+
+let tItems=[],tImg=null;
+function scanSt(s){['sInit','sLoad','sErr','sRes'].forEach(hide);show({i:'sInit',l:'sLoad',e:'sErr',r:'sRes'}[s]);}
+function onFile(ev){
+  const file=ev.target.files?.[0];if(!file)return;
+  const r=new FileReader();r.onload=async(e)=>{tImg=e.target.result;$('sprev').src=tImg;scanSt('l');await procTick(tImg,file.type||'image/jpeg');};r.readAsDataURL(file);ev.target.value='';
+}
+async function procTick(dUrl,mt){
+  const key=getK();
+  if(!key){$('seimg').src=tImg;$('semsg').textContent='No tenés API Key.\n\nTocá el ⚙️ arriba a la derecha para configurarla.';scanSt('e');return;}
+  try{
+    const b64=dUrl.split(',')[1];
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-haiku-4-5-20251001',max_tokens:1024,messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:mt,data:b64}},{type:'text',text:`Analizá este ticket. Extraé TODOS los productos con sus precios.\nDevolvé ÚNICAMENTE este JSON sin backticks:\n{"store":"nombre o null","date":"YYYY-MM-DD o null","paymentMethod":"Efectivo|Tarjeta de Crédito|Tarjeta de Débito|Transferencia","items":[{"concept":"nombre max 40 chars","amount":1234.56,"category":"${CATS.join('|')}"}]}\nHoy es ${tod()}. Precios en pesos argentinos.`}]}]})});
+    if(!res.ok){const er=await res.json().catch(()=>({}));throw new Error(er.error?.message||'HTTP '+res.status);}
+    const data=await res.json();if(!data.content?.length)throw new Error('Sin respuesta');
+    const txt=data.content.map(b=>b.text||'').join('').trim();const m=txt.match(/\{[\s\S]*\}/);if(!m)throw new Error('Sin JSON');
+    const result=JSON.parse(m[0]);
+    tItems=(result.items||[]).map(it=>({concept:it.concept||'Gasto',amount:Number(it.amount)||0,category:it.category||'Otros',paymentMethod:result.paymentMethod||'Efectivo',date:result.date||tod(),selected:true}));
+    if(!tItems.length)throw new Error('No se encontraron ítems');
+    $('tth').src=tImg;$('tsto').textContent=result.store||'Ticket escaneado';$('tdet').textContent=tItems.length+' ítem'+(tItems.length!==1?'s':'')+' detectado'+(tItems.length!==1?'s':'');
+    rTItems();scanSt('r');
+  }catch(err){$('seimg').src=tImg;$('semsg').textContent=err.message||'Error desconocido';scanSt('e');}
+}
+function retry(){tImg=null;tItems=[];scanSt('i');$('fin').value='';setTimeout(()=>$('fin').click(),100);}
+function canScan(){tImg=null;tItems=[];scanSt('i');}
+function rTItems(){
+  const c=$('tlist');c.innerHTML='';
+  tItems.forEach((item,i)=>{
+    const col=CC[item.category]||'#5a5654';const d=document.createElement('div');d.className='ti '+(item.selected?'on':'off');
+    d.innerHTML=`<div class="tih">
+      <button type="button" class="tck ${item.selected?'on':''}" onclick="togTI(${i})">✓</button>
+      <div style="font-size:20px">${CE[item.category]||'📦'}</div>
+      <div class="tin"><div class="tnm">${item.concept}</div><div class="tct" style="color:${col}">${item.category}</div></div>
+      <div class="tamt">${fmt(item.amount)}</div></div>
+      ${item.selected?`<div class="tfields">
+        <div class="fr" style="gap:8px;margin-bottom:8px">
+          <div class="fg"><label class="L">CONCEPTO</label><input value="${item.concept}" onchange="updTI(${i},'concept',this.value)"></div>
+          <div style="flex:0 0 100px"><label class="L">MONTO</label><input type="number" value="${item.amount}" onchange="updTI(${i},'amount',this.value)"></div>
+        </div>
+        <div class="fr" style="gap:8px">
+          <div class="fg"><label class="L">CATEGORÍA</label><select onchange="updTI(${i},'category',this.value)">${CATS.map(c=>`<option value="${c}" ${c===item.category?'selected':''}>${CE[c]} ${c}</option>`).join('')}</select></div>
+          <div class="fg"><label class="L">PAGO</label><select onchange="updTI(${i},'paymentMethod',this.value)">${PAYS.map(p=>`<option value="${p}" ${p===item.paymentMethod?'selected':''}>${PE[p]} ${p.split(' ')[0]}</option>`).join('')}</select></div>
+        </div></div>`:''}`;
+    c.appendChild(d);
+  });
+  updTot();
+}
+function togTI(i){tItems[i].selected=!tItems[i].selected;rTItems();}
+function updTI(i,f,v){tItems[i][f]=v;updTot();}
+function updTot(){
+  const sel=tItems.filter(it=>it.selected);
+  $('ttot').textContent=fmt(sel.reduce((s,it)=>s+Number(it.amount),0));
+  $('tcbtn').textContent='✓ GUARDAR '+sel.length+' ÍTEM'+(sel.length!==1?'S':'');
+  $('tcbtn').disabled=!sel.length;
+}
+function confTick(){
+  const sel=tItems.filter(it=>it.selected).map(({selected:_,...r})=>r);
+  if(!sel.length)return;addE(sel);canScan();go('home');
+}
+
+window.addEventListener('DOMContentLoaded',()=>{
+  load();fillSels();updPer();rHome();rHist();
+});
+</script>
+
+</body>
+</html>
